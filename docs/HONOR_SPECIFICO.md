@@ -14,9 +14,9 @@ su un Pixel 10a (Android 16, Pixel UI), dove il comportamento di sistema è quel
 | 7 | `WallpaperActivity.applyAnimated()` | Honor non anima lo sfondo animato sulla schermata di blocco: pulsanti separati home / blocco | Pixel li gestisce | **Escluso** (funzione non nella base) |
 | 8 | `Usage.IGNORED` (`com.hihonor.android.launcher`, `com.huawei.android.launcher`) | Escludere i launcher Honor/Huawei dai tempi d'uso | Non servono | **Escluso** |
 | 9 | `.github/ISSUE_TEMPLATE/bug.yml` placeholder "Honor Magic5 Lite, Android 13 (MagicOS)" | Esempio nel modulo segnalazioni | — | **Riscritto** con esempio Pixel |
-| 10 | `build.gradle`: `minSdk 26`, `targetSdk 34`, `screenOrientation=nosensor` | Compatibilità con Android 13 e schermo fisso | Pixel 10a ha Android 16 | **Cambiato**: `minSdk 31` (colori dinamici), `targetSdk 35` |
+| 10 | `build.gradle`: `minSdk 26`, `targetSdk 34`, `screenOrientation=nosensor` | Compatibilità con Android 13 e schermo fisso | Pixel 10a ha Android 16 | **Cambiato**: `minSdk 36` (Android 16), `targetSdk 36` |
 
 ## Conseguenza per Material U Launcher
 
 - Nessun codice dipendente dal produttore: solo API Android standard (`LauncherApps`, `WindowInsets`, colori di sistema `system_*`).
-- Obiettivo: Pixel 10a con Android 16. Altri Pixel/AOSP con Android 12+ dovrebbero funzionare allo stesso modo.
+- Obiettivo: Pixel 10a con Android 16. Altri Pixel/AOSP con Android 16 dovrebbero funzionare allo stesso modo.

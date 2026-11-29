@@ -11,4 +11,7 @@ final class AppEntry {
     UserHandle user;
     Drawable icon;
     String category;
+    /** Chiave stabile: componente + profilo. */
+    String key;
+    boolean hidden;
 }

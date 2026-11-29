@@ -19,10 +19,13 @@ final class AppRepository {
     }
 
     /** Da chiamare fuori dal thread principale: carica icone e le mette a tema. */
-    static List<AppEntry> load(Context c, MuColors col) {
+    static List<AppEntry> load(Context c, MuColors col, Store store) {
         LauncherApps la = c.getSystemService(LauncherApps.class);
         UserManager um = c.getSystemService(UserManager.class);
         List<AppEntry> out = new ArrayList<>();
+        java.util.Map<String, String> overrides = store.overrides();
+        java.util.Map<String, String> hidden = store.hidden();
+        boolean themed = store.themedIcons();
         UserHandle me = Process.myUserHandle();
         for (UserHandle u : um.getUserProfiles()) {
             boolean other = !u.equals(me);
@@ -34,8 +37,12 @@ final class AppRepository {
                 a.component = i.getComponentName();
                 a.user = u;
                 Drawable raw = other ? i.getBadgedIcon(0) : i.getIcon(0);
-                a.icon = other ? raw : IconThemer.make(raw, col);
-                a.category = Categorizer.categorize(pkg, a.label, i.getApplicationInfo().category, other);
+                a.icon = other || !themed ? raw : IconThemer.make(raw, col);
+                a.key = a.component.flattenToString() + "@" + u.hashCode();
+                a.hidden = hidden.containsKey(a.key);
+                String ov = overrides.get(a.key);
+                a.category = ov != null ? ov
+                        : Categorizer.categorize(pkg, a.label, i.getApplicationInfo().category, other);
                 out.add(a);
             }
         }

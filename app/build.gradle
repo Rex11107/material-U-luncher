@@ -6,12 +6,12 @@ def runNumber = Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")
 
 android {
     namespace 'org.materialu.launcher'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId 'org.materialu.launcher'
-        minSdk 31   // colori dinamici Material You (system_accent / system_neutral)
-        targetSdk 35
+        minSdk 36   // Android 16: colori dinamici Material You e API correnti
+        targetSdk 36
         versionCode runNumber
         versionName "0.1.${runNumber}"
     }

@@ -4,19 +4,21 @@ Launcher Android open source in stile Material You: cassetto delle app diviso in
 
 *English below.*
 
-## Stato: base (v0.1)
+## Stato (v0.2)
 
-- **Home**: sfondo del telefono visibile; scorri in alto o tocca il pulsante per aprire il cassetto; pressione lunga per cambiare sfondo.
-- **Cassetto a sezioni**: Comunicazione, Internet, Multimedia, Intrattenimento, Giochi, Istruzione, Finanze e banche, Strumenti, Varie, Lavoro (profili aggiuntivi). Ricerca, chip per saltare da una sezione all'altra, elenco continuo.
-- **Material You**: colori letti dai colori di sistema (`system_accent*`, `system_neutral*`), che Android ricava dallo sfondo; icone a tema (livello monocromatico, Android 13+) con la forma di sistema.
-- **Nessuno stile a matrice di punti**: caratteri e icone standard del sistema.
-- Solo API standard di Android: nessun codice per produttore, nessuna libreria esterna, nessun permesso di rete.
+- **Home**: sfondo del telefono visibile (lo sfondo si sceglie dalle impostazioni di sistema, non dal launcher); **dock** con fino a 5 app; scorri in alto per il cassetto, in giù per le notifiche, pressione lunga per le impostazioni del launcher.
+- **Cassetto a sezioni**: Comunicazione, Internet, Multimedia, Intrattenimento, Giochi, Istruzione, Finanze e banche, Strumenti, Varie, Lavoro (altri profili). Ricerca, chip per saltare da una sezione all'altra.
+- **Menu sulle app** (pressione lunga): scorciatoie dell'app, info, dock, **sposta in un'altra sezione**, nascondi, disinstalla.
+- **Pallini di notifica** sulle icone (si attivano concedendo l'accesso alle notifiche).
+- **Impostazioni**: icone a tema sì/no, colonne, gesto notifiche, app nascoste, azzera sezioni.
+- **Material You**: colori letti dai colori di sistema, che Android ricava dallo sfondo; icone a tema con la forma di sistema.
+- **Nessuno stile a matrice di punti**, nessun codice per produttore, nessuna libreria esterna, nessun permesso di rete.
 
-Telefono di riferimento: Pixel 10a (Android 16). Richiede Android 12 o successivo (`minSdk 31`).
+Telefono di riferimento: Pixel 10a (Android 16). Richiede Android 16 (`minSdk 36`).
 
 ## Compilazione
 
-Java Android senza librerie esterne. `./gradlew assembleDebug` (JDK 17, Android SDK 35). Ogni push compila l'APK con GitHub Actions (artefatto `MaterialULauncher-debug`).
+Java Android senza librerie esterne. `./gradlew assembleDebug` (JDK 17, Android SDK 36). Ogni push compila l'APK con GitHub Actions (artefatto `MaterialULauncher-debug`).
 
 ## Documenti
 
@@ -32,4 +34,4 @@ Java Android senza librerie esterne. `./gradlew assembleDebug` (JDK 17, Android 
 
 ## English
 
-Open-source Material You launcher: an app drawer split into category sections, with icons and colors that follow the wallpaper (system dynamic colors, themed icons). No dot-matrix styling, no vendor-specific code, no third-party libraries. Targets Pixel 10a / Android 12+. License: GPL-3.0.
+Open-source Material You launcher: an app drawer split into category sections, with icons and colors that follow the wallpaper (system dynamic colors, themed icons). No dot-matrix styling, no vendor-specific code, no third-party libraries. Targets Pixel 10a / Android 16. License: GPL-3.0.

@@ -1,14 +1,11 @@
 package org.materialu.launcher;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.RippleDrawable;
 import android.text.Editable;
 import android.text.InputType;
-import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
@@ -29,14 +26,10 @@ import java.util.Locale;
  * poi un elenco continuo con intestazione e griglia per ogni sezione. Colori e forme seguono Material You.
  */
 final class DrawerView extends LinearLayout {
-    interface Host {
-        void launch(AppEntry app, View source);
-
-        void appInfo(AppEntry app);
-    }
-
     private final MuColors col;
-    private final Host host;
+    private final AppHost host;
+    private final int fixedColumns;
+    private final List<AppTile.Badge> badges = new ArrayList<>();
     private final float dp;
     private final EditText search;
     private final HorizontalScrollView chipScroll;
@@ -48,8 +41,9 @@ final class DrawerView extends LinearLayout {
     private List<AppEntry> apps = new ArrayList<>();
     private int selected = -1;
 
-    DrawerView(Context c, MuColors col, Host host) {
+    DrawerView(Context c, MuColors col, AppHost host, int columns) {
         super(c);
+        this.fixedColumns = columns;
         this.col = col;
         this.host = host;
         dp = c.getResources().getDisplayMetrics().density;
@@ -135,12 +129,14 @@ final class DrawerView extends LinearLayout {
     // ---------- costruzione ----------
 
     private int columns() {
+        if (fixedColumns > 0) return fixedColumns;
         float widthDp = getResources().getDisplayMetrics().widthPixels / dp;
         return Math.max(3, (int) (widthDp / 84f));
     }
 
     private void rebuild() {
         body.removeAllViews();
+        badges.clear();
         chipRow.removeAllViews();
         headers.clear();
         chips.clear();
@@ -254,31 +250,10 @@ final class DrawerView extends LinearLayout {
     }
 
     private View tile(AppEntry a) {
-        Context c = getContext();
-        LinearLayout t = new LinearLayout(c);
-        t.setOrientation(VERTICAL);
-        t.setGravity(Gravity.CENTER_HORIZONTAL);
-        t.setPadding(px(4), px(10), px(4), px(10));
-        t.setBackground(new RippleDrawable(ColorStateList.valueOf(MuColors.alpha(col.onSurface, 0x1F)), null,
-                round(0xFF000000, 20)));
-        ImageView icon = new ImageView(c);
-        icon.setImageDrawable(a.icon);
-        t.addView(icon, new LayoutParams(px(56), px(56)));
-        TextView label = new TextView(c);
-        label.setText(a.label);
-        label.setTextSize(12);
-        label.setTextColor(col.onSurface);
-        label.setGravity(Gravity.CENTER);
-        label.setSingleLine(true);
-        label.setEllipsize(TextUtils.TruncateAt.END);
-        LayoutParams lp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
-        lp.topMargin = px(6);
-        t.addView(label, lp);
-        t.setOnClickListener(v -> host.launch(a, v));
-        t.setOnLongClickListener(v -> {
-            host.appInfo(a);
-            return true;
-        });
-        return t;
+        return AppTile.create(getContext(), col, a, true, host, badges);
+    }
+
+    void refreshBadges() {
+        AppTile.refresh(badges);
     }
 }
