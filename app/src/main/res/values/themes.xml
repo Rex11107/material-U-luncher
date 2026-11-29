@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Home: lo sfondo del telefono resta visibile, barre di sistema trasparenti (edge-to-edge standard) -->
-    <style name="Theme.MaterialU" parent="@android:style/Theme.DeviceDefault.Wallpaper.NoTitleBar">
+    <!-- Cassetto come app normale a schermo intero, barre di sistema trasparenti -->
+    <style name="Theme.MaterialU" parent="@android:style/Theme.DeviceDefault.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:enforceNavigationBarContrast">false</item>

@@ -70,7 +70,7 @@ final class DrawerView extends LinearLayout {
         this.store = store;
         dp = c.getResources().getDisplayMetrics().density;
         setOrientation(VERTICAL);
-        setBackgroundColor(MuColors.alpha(col.surface, 0xF2));
+        setBackgroundColor(col.surface);
 
         search = new EditText(c);
         search.setHint(R.string.search_hint);
@@ -82,9 +82,22 @@ final class DrawerView extends LinearLayout {
         search.setGravity(Gravity.CENTER_VERTICAL);
         search.setPadding(px(24), 0, px(24), 0);
         search.setBackground(round(col.container, 28));
-        LayoutParams sp = new LayoutParams(LayoutParams.MATCH_PARENT, px(56));
-        sp.setMargins(px(16), px(8), px(16), px(8));
-        addView(search, sp);
+        LinearLayout top = new LinearLayout(c);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.addView(search, new LayoutParams(0, px(56), 1f));
+        ImageView gear = new ImageView(c);
+        gear.setImageResource(R.drawable.ic_cat_tools);
+        gear.setColorFilter(col.onSurface);
+        gear.setContentDescription(c.getString(R.string.settings));
+        gear.setPadding(px(14), px(14), px(14), px(14));
+        gear.setBackground(round(col.container, 28));
+        gear.setOnClickListener(v -> host.openSettings());
+        LayoutParams gp = new LayoutParams(px(56), px(56));
+        gp.leftMargin = px(8);
+        top.addView(gear, gp);
+        LayoutParams tp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        tp.setMargins(px(16), px(8), px(16), px(8));
+        addView(top, tp);
         search.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int a, int b, int c2) {
@@ -446,6 +459,11 @@ final class DrawerView extends LinearLayout {
             @Override
             public void storeChanged() {
                 host.storeChanged();
+            }
+
+            @Override
+            public void openSettings() {
+                host.openSettings();
             }
         };
         addGrid(grid, f.members, Math.min(4, Math.max(3, columns())), new ArrayList<>(), wrap);

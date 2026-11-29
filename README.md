@@ -4,24 +4,23 @@ Launcher Android open source in stile Material You: cassetto delle app diviso in
 
 *English below.*
 
-## Stato (v0.3)
+## Stato (v0.4)
 
-- **Home**: sfondo del telefono visibile (lo sfondo si sceglie dalle impostazioni di sistema); **dock** con fino a 5 app; scorri in alto per il cassetto; pressione lunga per le impostazioni del launcher.
+Material U Launcher è un'app con il cassetto delle app a sezioni. **Non sostituisce la schermata Home del telefono**: la Home resta quella di sistema, invariata, e l'app si apre dal cassetto come le altre.
+
 - **Cassetto a sezioni**: Comunicazione, Internet, Multimedia, Intrattenimento, Giochi, Istruzione, Finanze e banche, Strumenti, Varie, Lavoro (altri profili). Chip per saltare da una sezione all'altra.
-- **Sezioni tue**: tieni premuta un'intestazione per **rinominarla o spostarla su/giù**; sposta le app tra sezioni e **raggruppale in cartelle**.
-- **Ordine**: A–Z oppure **più usate** (le conta il launcher, nessun permesso).
-- **Ricerca**: app, pagine delle impostazioni di sistema e, se lo attivi, contatti.
-- **Menu sulle app** (pressione lunga): scorciatoie dell'app, info, dock, sezione, cartella, nascondi, disinstalla.
+- **Sezioni tue**: tieni premuta un'intestazione per rinominarla o spostarla su/giù; sposta le app tra sezioni e raggruppale in cartelle.
+- **Ordine**: A–Z oppure più usate (le conta l'app, nessun permesso).
+- **Ricerca**: app, pagine delle impostazioni di sistema e, se lo attivi, contatti. L'icona a fianco apre le impostazioni dell'app.
+- **Menu sulle app** (pressione lunga): info, sezione, cartella, nascondi, disinstalla.
 - **Pallini di notifica** (concedendo l'accesso alle notifiche) e **icone a tema** Material You.
 - **Backup** delle impostazioni su file e ripristino.
 - **Release firmate** con GitHub Actions ([come attivarle](docs/RELEASE.md)).
 - Nessuna matrice di punti, nessun codice per produttore, nessuna libreria esterna, nessun permesso di rete.
 
-Telefono di riferimento: Pixel 10a (Android 16). Richiede Android 16 (`minSdk 36`).
-
 ## Cosa NON fa, per scelta
 
-Niente doppio tocco per bloccare, gesto per le notifiche, sveglia, assistente IA, notizie, widget propri e scelta dello sfondo: restano al sistema, così non c'è conflitto con le impostazioni e i widget del Pixel.
+Non sostituisce la Home (widget, icone e sfondo restano quelli del telefono), niente pulsanti sulla Home, niente gesti sulla Home, niente sveglia, assistente IA, notizie o scelta dello sfondo: restano al sistema.
 
 ## Compilazione
 

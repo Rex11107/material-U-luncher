@@ -20,11 +20,10 @@ final class Store {
         List<String> keys = new ArrayList<>();
     }
 
-    static final int DOCK_MAX = 5;
     private static final String APP_ID = "material-u-launcher";
     private static final String[] BOOLS = {"themed", "contacts"};
     private static final String[] INTS = {"cols", "sort"};
-    private static final String[] STRINGS = {"dock", "overrides", "hidden", "secNames", "secOrder", "folders", "counts"};
+    private static final String[] STRINGS = {"overrides", "hidden", "secNames", "secOrder", "folders", "counts"};
 
     private final SharedPreferences p;
 
@@ -75,16 +74,6 @@ final class Store {
 
     void setSearchContacts(boolean v) {
         commit(p.edit().putBoolean("contacts", v));
-    }
-
-    // ---------- dock ----------
-
-    List<String> dock() {
-        return list("dock");
-    }
-
-    void setDock(List<String> keys) {
-        commit(p.edit().putString("dock", new JSONArray(keys).toString()));
     }
 
     // ---------- JSON di base ----------

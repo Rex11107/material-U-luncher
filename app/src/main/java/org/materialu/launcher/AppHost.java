@@ -10,4 +10,7 @@ interface AppHost {
 
     /** Il cassetto ha salvato una modifica da solo (nome sezione, ordine, cartella): la Home non deve ricostruirsi. */
     void storeChanged();
+
+    /** Apre le impostazioni del launcher. */
+    void openSettings();
 }
