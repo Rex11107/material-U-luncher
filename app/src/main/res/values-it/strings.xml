@@ -25,13 +25,13 @@
     <string name="hidden_toast">App nascosta. Puoi mostrarla di nuovo dalle impostazioni.</string>
     <string name="s_look">Aspetto</string>
     <string name="s_themed">Icone a tema</string>
-    <string name="s_themed_desc">Colori presi dallo sfondo, se l'app lo supporta</string>
+    <string name="s_themed_desc">Colori presi dallo sfondo, se l\'app lo supporta</string>
     <string name="s_columns">Colonne nel cassetto</string>
     <string name="s_auto">Auto</string>
     <string name="s_notifications">Notifiche</string>
     <string name="s_badges">Pallini di notifica</string>
     <string name="s_badges_on">Attivi</string>
-    <string name="s_badges_off">Spenti: tocca per consentire l'accesso alle notifiche</string>
+    <string name="s_badges_off">Spenti: tocca per consentire l\'accesso alle notifiche</string>
     <string name="s_organize">Organizzazione</string>
     <string name="s_reset_sections">Azzera le sezioni personalizzate</string>
     <string name="s_reset_sections_desc">Le app tornano alla sezione automatica</string>
