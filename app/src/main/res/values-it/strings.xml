@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_hint">Cerca app</string>
+    <string name="open_drawer">Tutte le app</string>
+    <string name="no_results">Nessuna app trovata</string>
+    <string name="cat_com">Comunicazione</string>
+    <string name="cat_web">Internet</string>
+    <string name="cat_media">Multimedia</string>
+    <string name="cat_fun">Intrattenimento</string>
+    <string name="cat_games">Giochi</string>
+    <string name="cat_edu">Istruzione</string>
+    <string name="cat_fin">Finanze e banche</string>
+    <string name="cat_tools">Strumenti</string>
+    <string name="cat_misc">Varie</string>
+    <string name="cat_work">Lavoro</string>
+</resources>

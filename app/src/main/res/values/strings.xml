@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Material U Launcher</string>
+    <string name="search_hint">Search apps</string>
+    <string name="open_drawer">All apps</string>
+    <string name="no_results">No apps found</string>
+    <string name="cat_com">Communication</string>
+    <string name="cat_web">Internet</string>
+    <string name="cat_media">Media</string>
+    <string name="cat_fun">Entertainment</string>
+    <string name="cat_games">Games</string>
+    <string name="cat_edu">Education</string>
+    <string name="cat_fin">Finance</string>
+    <string name="cat_tools">Tools</string>
+    <string name="cat_misc">Other</string>
+    <string name="cat_work">Work</string>
+</resources>
