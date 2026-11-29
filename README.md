@@ -16,6 +16,10 @@ Launcher Android open source in stile Material You: cassetto delle app diviso in
 
 Telefono di riferimento: Pixel 10a (Android 16). Richiede Android 16 (`minSdk 36`).
 
+## Cosa NON fa, per scelta
+
+Niente doppio tocco per bloccare, sveglia, assistente IA, notizie, widget propri e scelta dello sfondo: restano al sistema, così non c'è conflitto con le impostazioni e i widget del Pixel.
+
 ## Compilazione
 
 Java Android senza librerie esterne. `./gradlew assembleDebug` (JDK 17, Android SDK 36). Ogni push compila l'APK con GitHub Actions (artefatto `MaterialULauncher-debug`).

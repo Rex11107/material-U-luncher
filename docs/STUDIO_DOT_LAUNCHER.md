@@ -11,7 +11,8 @@ con una sola `HomeActivity` di ≈8.000 righe che costruisce tutta l'interfaccia
 | Smistamento categorie | `Sections.categorize` (parole chiave su pacchetto/nome + `ApplicationInfo.category`) | **Idea ripresa**: `Categorizer`, con elenchi di parole propri e senza marchi di terzi. |
 | Icone | `IconFactory`, `IconPacks`, `SectionIcons` | **Non ripreso**: sostituito dalle icone a tema Material You. |
 | Stile a matrice di punti | `DotFont`, `DotTextView`, `DotTile`, `DotWave`, `Draw`, `Fonts` (Doto), `WallpaperGen` (scena "matrix"), `LiveScenes`, `SectionIcons` 9×9 | **Escluso** (richiesta 3). |
-| Widget, pagina IA, notizie, sveglia, ricerca universale, benessere digitale, anello fotocamera, pannello volume | molti | **Rimandati** a fasi successive, se servono. |
+| Widget, pagina IA, notizie, sveglia, anello fotocamera, pannello volume | molti | **Esclusi** (scelta del proprietario: ci pensano il sistema e le app di sistema). |
+| Ricerca universale, benessere digitale | `UniversalSearch`, `Usage` | Rimandati; vedi `docs/ROADMAP.md`. |
 | Persistenza | JSON in `SharedPreferences` (`sections`) | Idea ripresa per l'ordine personalizzato delle sezioni. |
 | Build | Gradle 8.9, AGP 8.5.2, GitHub Actions | Ripreso e semplificato. |
 
