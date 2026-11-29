@@ -49,6 +49,10 @@ final class AppRepository {
         final Collator coll = Collator.getInstance();
         coll.setStrength(Collator.PRIMARY);
         Collections.sort(out, (x, y) -> coll.compare(x.label, y.label));
+        if (store.sort() == 1) {
+            final java.util.Map<String, Integer> counts = store.counts();
+            Collections.sort(out, (x, y) -> Integer.compare(counts.getOrDefault(y.key, 0), counts.getOrDefault(x.key, 0)));
+        }
         return out;
     }
 }

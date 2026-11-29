@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,11 +20,49 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+
       - name: Test
         run: ./gradlew testDebugUnitTest --stacktrace
-      - name: Compila
+
+      - name: Compila (debug)
         run: ./gradlew assembleDebug --stacktrace
+
       - uses: actions/upload-artifact@v4
         with:
           name: MaterialULauncher-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      # Release firmata: solo su main e solo se i segreti sono impostati (vedi docs/RELEASE.md).
+      # Senza segreti il passaggio viene saltato e la build resta verde.
+      - name: Prepara la chiave di firma
+        id: key
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::notice::Nessuna chiave di firma (segreto KEYSTORE_B64 vuoto): release saltata"
+            echo "sign=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "sign=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Compila (release firmata)
+        if: steps.key.outputs.sign == 'yes'
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          ./gradlew assembleRelease --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk MaterialULauncher.apk
+
+      - name: Pubblica la release
+        if: steps.key.outputs.sign == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v0.3.${{ github.run_number }}" MaterialULauncher.apk \
+            --title "Material U Launcher 0.3.${{ github.run_number }}" \
+            --generate-notes --latest

@@ -48,7 +48,7 @@ public class HomeActivity extends Activity implements AppHost {
     private Store store;
     private DrawerView drawer;
     private int insetTop, insetBottom, lastRev;
-    private boolean drawerOpen;
+    private boolean drawerOpen, sortDirty;
     private List<AppEntry> apps = new ArrayList<>();
     private final List<AppTile.Badge> dockBadges = new ArrayList<>();
     private LauncherApps launcherApps;
@@ -108,6 +108,10 @@ public class HomeActivity extends Activity implements AppHost {
             build();
             reload();
         } else {
+            if (sortDirty) {
+                sortDirty = false;
+                reload(); // "più usate": l'ordine si aggiorna dopo aver aperto un'app
+            }
             refreshBadges();
         }
     }
@@ -146,6 +150,7 @@ public class HomeActivity extends Activity implements AppHost {
     private void build() {
         col = new MuColors(this);
         lastRev = store.rev();
+        if (drawer != null) drawer.closeDialogs();
         root.removeAllViews();
         dockBadges.clear();
         drawerOpen = false;
@@ -158,7 +163,7 @@ public class HomeActivity extends Activity implements AppHost {
             wic.setSystemBarsAppearance(col.night ? 0 : light, light);
         }
 
-        // gesti: su = cassetto, giù = notifiche, pressione lunga = impostazioni
+        // gesti: scorrere in su = cassetto, pressione lunga = impostazioni
         final GestureDetector gd = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override
             public boolean onDown(MotionEvent e) {
@@ -171,10 +176,6 @@ public class HomeActivity extends Activity implements AppHost {
                 float dy = b.getY() - a.getY();
                 if (vy < -800 && dy < -48 * dp) {
                     openDrawer();
-                    return true;
-                }
-                if (vy > 800 && dy > 48 * dp && store.swipeDownNotifications()) {
-                    expandNotifications();
                     return true;
                 }
                 return false;
@@ -223,7 +224,7 @@ public class HomeActivity extends Activity implements AppHost {
         bottomLp.bottomMargin = Math.round(16 * dp) + insetBottom;
         root.addView(bar, bottomLp);
 
-        drawer = new DrawerView(this, col, this, store.columns());
+        drawer = new DrawerView(this, col, this, store);
         drawer.setVisibility(View.GONE);
         root.addView(drawer, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
@@ -289,6 +290,8 @@ public class HomeActivity extends Activity implements AppHost {
 
     @Override
     public void launch(AppEntry a, View v) {
+        store.countLaunch(a.key);
+        if (store.sort() == 1) sortDirty = true;
         try {
             Rect r = new Rect();
             v.getGlobalVisibleRect(r);
@@ -299,7 +302,8 @@ public class HomeActivity extends Activity implements AppHost {
         }
     }
 
-    private static final int M_INFO = 1, M_DOCK = 2, M_HIDE = 3, M_UNINSTALL = 4, M_AUTO = 5, M_SHORTCUT = 100, M_SECTION = 200;
+    private static final int M_INFO = 1, M_DOCK = 2, M_HIDE = 3, M_UNINSTALL = 4, M_AUTO = 5,
+            M_FOLDER_NEW = 6, M_FOLDER_OUT = 7, M_SHORTCUT = 100, M_SECTION = 200, M_FOLDER_ADD = 300;
 
     @Override
     public void longPress(AppEntry a, View v) {
@@ -332,10 +336,22 @@ public class HomeActivity extends Activity implements AppHost {
         boolean inDock = store.dock().contains(a.key);
         m.add(Menu.NONE, M_DOCK, Menu.NONE, inDock ? R.string.remove_dock : R.string.add_dock);
         SubMenu sm = m.addSubMenu(Menu.NONE, 0, Menu.NONE, R.string.move_to);
+        final java.util.Map<String, String> names = store.sectionNames();
         for (int i = 0; i < Categories.ALL.length; i++) {
             Categories.Cat cat = Categories.ALL[i];
-            if (!cat.key.equals(a.category)) sm.add(Menu.NONE, M_SECTION + i, Menu.NONE, cat.label);
+            if (!cat.key.equals(a.category)) sm.add(Menu.NONE, M_SECTION + i, Menu.NONE, Categories.label(this, names, cat));
         }
+        // cartelle della stessa sezione
+        SubMenu fm = m.addSubMenu(Menu.NONE, 0, Menu.NONE, R.string.folder);
+        final List<Store.Folder> folders = store.folders();
+        for (int i = 0; i < folders.size() && i < 50; i++) {
+            Store.Folder f = folders.get(i);
+            if (f.section.equals(a.category) && !f.keys.contains(a.key)) {
+                fm.add(Menu.NONE, M_FOLDER_ADD + i, Menu.NONE, getString(R.string.add_to_folder, f.name));
+            }
+        }
+        fm.add(Menu.NONE, M_FOLDER_NEW, Menu.NONE, R.string.new_folder);
+        if (store.folderOf(a.key) != null) fm.add(Menu.NONE, M_FOLDER_OUT, Menu.NONE, R.string.remove_from_folder);
         if (store.overrides().containsKey(a.key)) m.add(Menu.NONE, M_AUTO, Menu.NONE, R.string.section_auto);
         m.add(Menu.NONE, M_HIDE, Menu.NONE, R.string.hide_app);
         if (!Categorizer.WORK.equals(a.category) || a.user.equals(android.os.Process.myUserHandle())) {
@@ -346,6 +362,18 @@ public class HomeActivity extends Activity implements AppHost {
             int id = it.getItemId();
             if (id >= M_SECTION && id < M_SECTION + Categories.ALL.length) {
                 store.setOverride(a.key, Categories.ALL[id - M_SECTION].key);
+            } else if (id >= M_FOLDER_ADD && id < M_FOLDER_ADD + 50) {
+                store.addToFolder(folders.get(id - M_FOLDER_ADD).id, a.key);
+            } else if (id == M_FOLDER_OUT) {
+                store.removeFromFolders(a.key);
+            } else if (id == M_FOLDER_NEW) {
+                Dialogs.prompt(this, R.string.folder_name, "", name -> {
+                    if (name.isEmpty()) return;
+                    store.newFolder(name, a.category, a.key);
+                    build();
+                    reload();
+                });
+                return true;
             } else if (id >= M_SHORTCUT && id < M_SHORTCUT + 10) {
                 try {
                     launcherApps.startShortcut(shortcuts.get(id - M_SHORTCUT), null, null);
@@ -378,6 +406,11 @@ public class HomeActivity extends Activity implements AppHost {
         pm.show();
     }
 
+    @Override
+    public void storeChanged() {
+        lastRev = store.rev();
+    }
+
     private void toggleDock(AppEntry a) {
         List<String> d = store.dock();
         if (d.remove(a.key)) {
@@ -387,15 +420,6 @@ public class HomeActivity extends Activity implements AppHost {
         } else {
             d.add(a.key);
             store.setDock(d);
-        }
-    }
-
-    /** Scorrere in giù apre le notifiche. L'API non è pubblica: se il sistema non la concede non succede nulla. */
-    private void expandNotifications() {
-        try {
-            Object sb = getSystemService("statusbar");
-            Class.forName("android.app.StatusBarManager").getMethod("expandNotificationsPanel").invoke(sb);
-        } catch (Exception ignored) {
         }
     }
 

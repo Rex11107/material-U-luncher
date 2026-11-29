@@ -3,6 +3,7 @@ plugins {
 }
 
 def runNumber = Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")
+def keystoreFile = System.getenv("KEYSTORE_FILE")
 
 android {
     namespace 'org.materialu.launcher'
@@ -13,13 +14,25 @@ android {
         minSdk 36   // Android 16: colori dinamici Material You e API correnti
         targetSdk 36
         versionCode runNumber
-        versionName "0.1.${runNumber}"
+        versionName "0.3.${runNumber}"
+    }
+
+    signingConfigs {
+        release {
+            // chiave di rilascio: solo in CI, dai segreti del repository (vedi docs/RELEASE.md)
+            if (keystoreFile) {
+                storeFile file(keystoreFile)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS") ?: 'materialu'
+                keyPassword System.getenv("KEYSTORE_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            signingConfig keystoreFile ? signingConfigs.release : signingConfigs.debug
         }
     }
 

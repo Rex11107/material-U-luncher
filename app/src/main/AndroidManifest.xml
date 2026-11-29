@@ -3,7 +3,8 @@
 
     <!-- elenco delle app installate (cassetto) -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
-    <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
+    <!-- ricerca contatti: chiesto solo se l'utente attiva l'opzione nelle impostazioni -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
     <queries>
