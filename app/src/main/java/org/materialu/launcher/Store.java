@@ -76,6 +76,34 @@ final class Store {
         commit(p.edit().putBoolean("contacts", v));
     }
 
+    // ---------- widget della Home (ids assegnati dal sistema: non entrano nel backup) ----------
+
+    List<Integer> widgetIds() {
+        List<Integer> out = new ArrayList<>();
+        try {
+            JSONArray a = new JSONArray(p.getString("widgets", "[]"));
+            for (int i = 0; i < a.length(); i++) out.add(a.getInt(i));
+        } catch (Exception ignored) {
+        }
+        return out;
+    }
+
+    void addWidget(int id) {
+        List<Integer> l = widgetIds();
+        l.add(id);
+        saveWidgets(l);
+    }
+
+    void removeWidget(int id) {
+        List<Integer> l = widgetIds();
+        l.remove(Integer.valueOf(id));
+        saveWidgets(l);
+    }
+
+    private void saveWidgets(List<Integer> l) {
+        p.edit().putString("widgets", new JSONArray(l).toString()).apply();
+    }
+
     // ---------- JSON di base ----------
 
     private List<String> list(String name) {

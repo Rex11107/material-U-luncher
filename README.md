@@ -4,9 +4,9 @@ Launcher Android open source in stile Material You: cassetto delle app diviso in
 
 *English below.*
 
-## Stato (v0.5)
+## Stato (v0.6)
 
-Material U Launcher è il **launcher predefinito**. La Home è vuota: mostra lo sfondo di sistema, senza widget, icone o pulsanti. Scorri verso l'alto per aprire il cassetto; Home o indietro lo chiudono. Per tornare al launcher Pixel: Impostazioni → App → App predefinite → App Home.
+Material U Launcher è il **launcher predefinito**. La Home mostra lo sfondo di sistema e i widget che scegli con la pressione lunga sullo sfondo (per toglierne uno, tienilo premuto). Scorri verso l'alto per aprire il cassetto; Home o indietro lo chiudono. Per tornare al launcher Pixel: Impostazioni → App → App predefinite → App Home.
 
 - **Cassetto a sezioni**: Comunicazione, Internet, Multimedia, Intrattenimento, Giochi, Istruzione, Finanze e banche, Strumenti, Varie, Lavoro (altri profili). Chip per saltare da una sezione all'altra.
 - **Sezioni tue**: tieni premuta un'intestazione per rinominarla o spostarla su/giù; sposta le app tra sezioni e raggruppale in cartelle.
@@ -20,7 +20,7 @@ Material U Launcher è il **launcher predefinito**. La Home è vuota: mostra lo 
 
 ## Cosa NON fa, per scelta
 
-Niente widget, icone o pulsanti sulla Home; niente gesto per le notifiche; niente sveglia, assistente IA, notizie o scelta dello sfondo, che restano al sistema. La Home del Pixel (widget e icone) non è recuperabile da questo launcher.
+Niente icone o pulsanti sulla Home (solo i widget); niente gesto per le notifiche; niente sveglia, assistente IA, notizie o scelta dello sfondo, che restano al sistema. La Home del Pixel (widget e icone) non è recuperabile da questo launcher.
 
 ## Compilazione
 

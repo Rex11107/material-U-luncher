@@ -163,7 +163,8 @@ final class DrawerView extends LinearLayout {
     /** Riporta il cassetto allo stato iniziale quando si chiude. */
     void reset() {
         closeDialogs();
-        search.setText("");
+        // svuotare la ricerca rifa l'elenco: lo si fa solo se serve, per non scattare in chiusura
+        if (search.length() > 0) search.setText("");
         search.clearFocus();
         InputMethodManager imm = getContext().getSystemService(InputMethodManager.class);
         if (imm != null) imm.hideSoftInputFromWindow(getWindowToken(), 0);

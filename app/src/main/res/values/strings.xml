@@ -86,4 +86,7 @@
     <string name="s_backup_done">Backup saved</string>
     <string name="s_restore_done">Settings restored</string>
     <string name="s_restore_fail">Not a valid backup file</string>
+    <string name="add_widget">Add widget</string>
+    <string name="remove_widget">Remove widget</string>
+    <string name="no_widgets">No widgets available</string>
 </resources>

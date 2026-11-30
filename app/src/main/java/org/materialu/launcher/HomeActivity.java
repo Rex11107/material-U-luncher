@@ -2,6 +2,11 @@ package org.materialu.launcher;
 
 import android.app.Activity;
 import android.app.ActivityOptions;
+import android.app.AlertDialog;
+import android.appwidget.AppWidgetHost;
+import android.appwidget.AppWidgetHostView;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProviderInfo;
 import android.content.Intent;
 import android.content.pm.LauncherApps;
 import android.content.res.Configuration;
@@ -11,6 +16,7 @@ import android.os.Bundle;
 import android.os.Process;
 import android.os.UserHandle;
 import android.view.GestureDetector;
+import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.MotionEvent;
@@ -18,7 +24,9 @@ import android.view.SubMenu;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
@@ -31,22 +39,27 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Launcher Material U. La Home è vuota: mostra lo sfondo di sistema, senza widget, icone né pulsanti.
- * Scorrendo verso l'alto si apre il cassetto delle app a sezioni; il tasto Home o indietro lo chiude.
+ * Launcher Material U. La Home mostra lo sfondo di sistema e i widget scelti con pressione lunga sullo sfondo.
+ * Scorrendo verso l'alto si apre il cassetto delle app a sezioni; Home o indietro lo chiudono.
  */
 public class HomeActivity extends Activity implements AppHost {
     private static final int M_INFO = 1, M_HIDE = 3, M_UNINSTALL = 4, M_AUTO = 5,
             M_FOLDER_NEW = 6, M_FOLDER_OUT = 7, M_SECTION = 200, M_FOLDER_ADD = 300;
+    private static final int WIDGET_HOST_ID = 1024, REQ_BIND = 20, REQ_CONFIG = 21;
+    private static final PathInterpolator EMPHASIZED = new PathInterpolator(0.05f, 0.7f, 0.1f, 1f);
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final OnBackInvokedCallback backCallback = this::closeDrawer;
     private FrameLayout root;
+    private LinearLayout widgetBox;
     private MuColors col;
     private Store store;
     private DrawerView drawer;
     private LauncherApps launcherApps;
+    private AppWidgetHost widgetHost;
+    private AppWidgetManager widgetMgr;
     private GestureDetector gestures;
-    private int lastRev;
+    private int lastRev, pendingWidget = -1;
     private boolean sortDirty, drawerOpen;
     private List<AppEntry> apps = new ArrayList<>();
 
@@ -86,6 +99,8 @@ public class HomeActivity extends Activity implements AppHost {
         setContentView(root);
         launcherApps = getSystemService(LauncherApps.class);
         launcherApps.registerCallback(packageCallback);
+        widgetMgr = AppWidgetManager.getInstance(this);
+        widgetHost = new AppWidgetHost(this, WIDGET_HOST_ID);
         gestures = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override
             public boolean onDown(MotionEvent e) {
@@ -101,9 +116,26 @@ public class HomeActivity extends Activity implements AppHost {
                 }
                 return false;
             }
+
+            @Override
+            public void onLongPress(MotionEvent e) {
+                if (!drawerOpen) homeMenu();
+            }
         });
         build();
         reload();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        widgetHost.startListening();
+    }
+
+    @Override
+    protected void onStop() {
+        widgetHost.stopListening();
+        super.onStop();
     }
 
     @Override
@@ -159,6 +191,98 @@ public class HomeActivity extends Activity implements AppHost {
         if (drawerOpen) closeDrawer();
     }
 
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_BIND && req != REQ_CONFIG) return;
+        if (pendingWidget < 0) return;
+        AppWidgetProviderInfo info = widgetMgr.getAppWidgetInfo(pendingWidget);
+        if (res != RESULT_OK || info == null) {
+            widgetHost.deleteAppWidgetId(pendingWidget);
+            pendingWidget = -1;
+            return;
+        }
+        if (req == REQ_BIND && info.configure != null) {
+            Intent c = new Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
+                    .setComponent(info.configure)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pendingWidget);
+            startActivityForResult(c, REQ_CONFIG);
+            return;
+        }
+        store.addWidget(pendingWidget);
+        addWidgetView(pendingWidget);
+        pendingWidget = -1;
+    }
+
+    // ---------- Home: widget e menu ----------
+
+    private void homeMenu() {
+        new AlertDialog.Builder(this)
+                .setItems(new String[]{getString(R.string.add_widget), getString(R.string.settings)}, (d, which) -> {
+                    if (which == 0) pickWidget();
+                    else openSettings();
+                })
+                .show();
+    }
+
+    private void pickWidget() {
+        final List<AppWidgetProviderInfo> infos = widgetMgr.getInstalledProviders();
+        if (infos.isEmpty()) {
+            Toast.makeText(this, R.string.no_widgets, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] labels = new String[infos.size()];
+        for (int i = 0; i < infos.size(); i++) labels[i] = String.valueOf(infos.get(i).loadLabel(getPackageManager()));
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.add_widget)
+                .setItems(labels, (d, which) -> bindWidget(infos.get(which)))
+                .show();
+    }
+
+    private void bindWidget(AppWidgetProviderInfo info) {
+        int id = widgetHost.allocateAppWidgetId();
+        pendingWidget = id;
+        if (widgetMgr.bindAppWidgetIdIfAllowed(id, info.getProfile(), info.provider, null)) {
+            onActivityResult(REQ_BIND, RESULT_OK, null);
+            return;
+        }
+        Intent i = new Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, info.provider)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER_PROFILE, info.getProfile());
+        startActivityForResult(i, REQ_BIND);
+    }
+
+    private void addWidgetView(int id) {
+        AppWidgetProviderInfo info = widgetMgr.getAppWidgetInfo(id);
+        if (info == null) return;
+        final float dp = getResources().getDisplayMetrics().density;
+        AppWidgetHostView v = widgetHost.createView(this, id, info);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                Math.round(Math.max(info.minHeight, 60) * dp));
+        lp.setMargins(Math.round(12 * dp), Math.round(6 * dp), Math.round(12 * dp), Math.round(6 * dp));
+        v.setOnLongClickListener(x -> {
+            removeWidget(id);
+            return true;
+        });
+        widgetBox.addView(v, lp);
+    }
+
+    private void refreshWidgets() {
+        widgetBox.removeAllViews();
+        for (int id : store.widgetIds()) addWidgetView(id);
+    }
+
+    private void removeWidget(int id) {
+        new AlertDialog.Builder(this)
+                .setItems(new String[]{getString(R.string.remove_widget)}, (d, which) -> {
+                    store.removeWidget(id);
+                    widgetHost.deleteAppWidgetId(id);
+                    refreshWidgets();
+                })
+                .show();
+    }
+
     // ---------- interfaccia ----------
 
     private void build() {
@@ -169,7 +293,6 @@ public class HomeActivity extends Activity implements AppHost {
         drawerOpen = false;
         getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
 
-        // la Home non ha sfondo proprio: si vede quello di sistema
         WindowInsetsController wic = getWindow().getInsetsController();
         if (wic != null) {
             int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
@@ -178,12 +301,21 @@ public class HomeActivity extends Activity implements AppHost {
 
         root.setOnTouchListener((v, e) -> gestures.onTouchEvent(e));
 
+        widgetBox = new LinearLayout(this);
+        widgetBox.setOrientation(LinearLayout.VERTICAL);
+        root.addView(widgetBox, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP));
+        refreshWidgets();
+
+        // il cassetto resta già misurato e disegnato, invisibile: aprirlo non deve rifare il layout
         drawer = new DrawerView(this, col, this, store);
-        drawer.setVisibility(View.GONE);
+        drawer.setVisibility(View.INVISIBLE);
         root.addView(drawer, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
         root.setOnApplyWindowInsetsListener((v, in) -> {
             android.graphics.Insets bars = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            float dp = getResources().getDisplayMetrics().density;
+            widgetBox.setPadding(0, bars.top + Math.round(8 * dp), 0, 0);
             drawer.setInsets(bars.top, bars.bottom);
             return in;
         });
@@ -219,9 +351,12 @@ public class HomeActivity extends Activity implements AppHost {
         if (drawerOpen) return;
         drawerOpen = true;
         getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback);
-        drawer.setVisibility(View.VISIBLE);
         drawer.setTranslationY(root.getHeight());
-        drawer.animate().translationY(0).setDuration(380).withEndAction(null);
+        drawer.setVisibility(View.VISIBLE);
+        // animazione sulla scheda grafica: niente ridisegno completo a ogni fotogramma
+        drawer.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        drawer.animate().translationY(0).setDuration(320).setInterpolator(EMPHASIZED)
+                .withEndAction(() -> drawer.setLayerType(View.LAYER_TYPE_NONE, null));
     }
 
     private void closeDrawer() {
@@ -229,9 +364,13 @@ public class HomeActivity extends Activity implements AppHost {
         drawerOpen = false;
         getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
         drawer.reset();
-        drawer.animate().translationY(root.getHeight()).setDuration(260)
+        drawer.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        drawer.animate().translationY(root.getHeight()).setDuration(260).setInterpolator(EMPHASIZED)
                 .withEndAction(() -> {
-                    if (!drawerOpen) drawer.setVisibility(View.GONE);
+                    if (!drawerOpen) {
+                        drawer.setVisibility(View.INVISIBLE);
+                        drawer.setLayerType(View.LAYER_TYPE_NONE, null);
+                    }
                 });
     }
 
@@ -244,7 +383,7 @@ public class HomeActivity extends Activity implements AppHost {
         try {
             Rect r = new Rect();
             v.getGlobalVisibleRect(r);
-            android.os.Bundle opts = ActivityOptions.makeScaleUpAnimation(v, 0, 0, v.getWidth(), v.getHeight()).toBundle();
+            Bundle opts = ActivityOptions.makeScaleUpAnimation(v, 0, 0, v.getWidth(), v.getHeight()).toBundle();
             launcherApps.startMainActivity(a.component, a.user, r, opts);
         } catch (Exception ignored) {
             // app rimossa o non avviabile: la lista si aggiorna da sola

@@ -85,4 +85,7 @@
     <string name="s_backup_done">Backup salvato</string>
     <string name="s_restore_done">Impostazioni ripristinate</string>
     <string name="s_restore_fail">File di backup non valido</string>
+    <string name="add_widget">Aggiungi widget</string>
+    <string name="remove_widget">Rimuovi widget</string>
+    <string name="no_widgets">Nessun widget disponibile</string>
 </resources>
