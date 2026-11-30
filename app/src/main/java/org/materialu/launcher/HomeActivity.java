@@ -10,8 +10,10 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Process;
 import android.os.UserHandle;
+import android.view.GestureDetector;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.SubMenu;
 import android.view.View;
 import android.view.WindowInsets;
@@ -19,6 +21,8 @@ import android.view.WindowInsetsController;
 import android.widget.FrameLayout;
 import android.widget.PopupMenu;
 import android.widget.Toast;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,21 +31,23 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Material U Launcher come app: il cassetto delle app a sezioni, a schermo intero.
- * Non sostituisce la schermata Home del telefono, che resta quella di sistema.
+ * Launcher Material U. La Home è vuota: mostra lo sfondo di sistema, senza widget, icone né pulsanti.
+ * Scorrendo verso l'alto si apre il cassetto delle app a sezioni; il tasto Home o indietro lo chiude.
  */
 public class HomeActivity extends Activity implements AppHost {
     private static final int M_INFO = 1, M_HIDE = 3, M_UNINSTALL = 4, M_AUTO = 5,
             M_FOLDER_NEW = 6, M_FOLDER_OUT = 7, M_SECTION = 200, M_FOLDER_ADD = 300;
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final OnBackInvokedCallback backCallback = this::closeDrawer;
     private FrameLayout root;
     private MuColors col;
     private Store store;
     private DrawerView drawer;
     private LauncherApps launcherApps;
+    private GestureDetector gestures;
     private int lastRev;
-    private boolean sortDirty;
+    private boolean sortDirty, drawerOpen;
     private List<AppEntry> apps = new ArrayList<>();
 
     private final LauncherApps.Callback packageCallback = new LauncherApps.Callback() {
@@ -80,6 +86,22 @@ public class HomeActivity extends Activity implements AppHost {
         setContentView(root);
         launcherApps = getSystemService(LauncherApps.class);
         launcherApps.registerCallback(packageCallback);
+        gestures = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onDown(MotionEvent e) {
+                return true;
+            }
+
+            @Override
+            public boolean onFling(MotionEvent a, MotionEvent b, float vx, float vy) {
+                float dp = getResources().getDisplayMetrics().density;
+                if (a != null && b != null && !drawerOpen && vy < -800 && a.getY() - b.getY() > 48 * dp) {
+                    openDrawer();
+                    return true;
+                }
+                return false;
+            }
+        });
         build();
         reload();
     }
@@ -108,6 +130,13 @@ public class HomeActivity extends Activity implements AppHost {
     }
 
     @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        // il tasto Home mentre il launcher è già in primo piano chiude il cassetto
+        if (Intent.ACTION_MAIN.equals(i.getAction())) closeDrawer();
+    }
+
+    @Override
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         if (new MuColors(this).sig != col.sig) {
@@ -123,21 +152,34 @@ public class HomeActivity extends Activity implements AppHost {
         super.onDestroy();
     }
 
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        // su Android più recenti il gesto indietro passa da backCallback; qui è la strada di riserva
+        if (drawerOpen) closeDrawer();
+    }
+
     // ---------- interfaccia ----------
 
     private void build() {
         col = new MuColors(this);
         lastRev = store.rev();
+        if (drawer != null) drawer.closeDialogs();
         root.removeAllViews();
-        root.setBackgroundColor(col.surface);
+        drawerOpen = false;
+        getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
 
+        // la Home non ha sfondo proprio: si vede quello di sistema
         WindowInsetsController wic = getWindow().getInsetsController();
         if (wic != null) {
             int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
             wic.setSystemBarsAppearance(col.night ? 0 : light, light);
         }
 
+        root.setOnTouchListener((v, e) -> gestures.onTouchEvent(e));
+
         drawer = new DrawerView(this, col, this, store);
+        drawer.setVisibility(View.GONE);
         root.addView(drawer, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
         root.setOnApplyWindowInsetsListener((v, in) -> {
@@ -171,7 +213,29 @@ public class HomeActivity extends Activity implements AppHost {
         });
     }
 
-    // ---------- azioni ----------
+    // ---------- cassetto ----------
+
+    private void openDrawer() {
+        if (drawerOpen) return;
+        drawerOpen = true;
+        getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback);
+        drawer.setVisibility(View.VISIBLE);
+        drawer.setTranslationY(root.getHeight());
+        drawer.animate().translationY(0).setDuration(380).withEndAction(null);
+    }
+
+    private void closeDrawer() {
+        if (!drawerOpen) return;
+        drawerOpen = false;
+        getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
+        drawer.reset();
+        drawer.animate().translationY(root.getHeight()).setDuration(260)
+                .withEndAction(() -> {
+                    if (!drawerOpen) drawer.setVisibility(View.GONE);
+                });
+    }
+
+    // ---------- azioni sulle app ----------
 
     @Override
     public void launch(AppEntry a, View v) {
@@ -180,7 +244,7 @@ public class HomeActivity extends Activity implements AppHost {
         try {
             Rect r = new Rect();
             v.getGlobalVisibleRect(r);
-            Bundle opts = ActivityOptions.makeScaleUpAnimation(v, 0, 0, v.getWidth(), v.getHeight()).toBundle();
+            android.os.Bundle opts = ActivityOptions.makeScaleUpAnimation(v, 0, 0, v.getWidth(), v.getHeight()).toBundle();
             launcherApps.startMainActivity(a.component, a.user, r, opts);
         } catch (Exception ignored) {
             // app rimossa o non avviabile: la lista si aggiorna da sola

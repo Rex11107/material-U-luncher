@@ -20,14 +20,22 @@
         android:label="@string/app_name"
         android:theme="@style/Theme.MaterialU">
 
-        <!-- app normale: si apre dal cassetto del telefono. Non è registrata come schermata Home. -->
+        <!-- Launcher: la Home è vuota (sfondo di sistema) e il cassetto si apre scorrendo verso l'alto -->
         <activity
             android:name=".HomeActivity"
+            android:clearTaskOnLaunch="true"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|fontScale|navigation"
+            android:excludeFromRecents="true"
             android:exported="true"
-            android:configChanges="keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|fontScale"
+            android:launchMode="singleTask"
+            android:resumeWhilePausing="true"
+            android:stateNotNeeded="true"
+            android:theme="@style/Theme.MaterialU.Home"
             android:windowSoftInputMode="adjustResize|stateHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
@@ -35,7 +43,8 @@
         <activity
             android:name=".SettingsActivity"
             android:exported="false"
-            android:label="@string/settings" />
+            android:label="@string/settings"
+            android:theme="@style/Theme.MaterialU" />
 
         <!-- pallini di notifica sulle icone: si attiva a mano da Impostazioni di sistema -->
         <service
